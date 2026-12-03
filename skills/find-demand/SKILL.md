@@ -48,7 +48,7 @@ What free data cannot show — state it in the report body:
 
 - **Conversions and revenue**: not observable. Proxies only: paywall placement, prices, the checkout provider, ads in Google's Ads Transparency Center (owner-manual), revenue a founder publishes.
 - **Real traffic per keyword or page**: only third-party estimates, often empty or wrong for small sites, or proxies (recurrence across sampled results, sitemap history).
-- **Google rankings**: agents cannot observe them. www.google.com/robots.txt disallows /search, Google's terms forbid automated access that violates robots.txt, and Google served captchas to automated searches (seen 2026-11-07). Page-one checks are the owner's, by hand, or a paid SERP API's on the user's yes.
+- **Google rankings**: read page one through ego-browser, the owner's own browser (`google_serp.py`, Data routes; owner decided 2026-12-04 after a run answered from Tavily samples). A plain HTTP fetch of Google still gets captchas (seen 2026-11-07), and a captcha in ego-browser ends the call: say so, label any fallback search a sample, never "Google top 10".
 - **Authority**: a named route (Ahrefs' or Moz's free checker read by the owner, or paid), else `not available`.
 - **A Bing keyword volume of 0** is below Bing's reporting threshold: `not found`, not zero demand.
 - **The best data is first-party**: Search Console and Bing Webmaster queries for the user's own sites.
@@ -62,23 +62,26 @@ Every route carries one status; a route missing from the table is not agent-run 
 - **paid**: the user's decision; propose it with a sourced price and date.
 - **not available**: state the exact error once, continue with the next route, mark the column.
 
+Before any route is called unavailable, owner-manual or replaced by another, look for its key and its tool: `python <harness>/scripts/credentials.py list --match <word>` and `python <harness>/scripts/seo_signals.py sources`. A key the owner set is used; a run that answers "no volume" or "no Google" without that lookup is wrong (2026-12-03: BING_WEBMASTER_API_KEY was set and unread, and Tavily samples stood in for Google).
+
 | Need | Route | Status | Limit |
 |---|---|---|---|
-| Who ranks for a query | Tavily or Exa search, top 10 per query | agent-run | that tool's sample, not Google's results |
-| Who ranks for a query | Codex web search, the agent's built-in hosted tool | agent-run | that tool's sample, not Google's results; its default cached mode reads an OpenAI index, not live pages |
+| Who ranks for a query | Google page one: `python <harness>/scripts/google_serp.py QUERY..` (ego-browser, US English, top 10 and the ad count) | agent-run (owner decided 2026-12-04) | up to 8 queries per call, 5 s apart; a captcha stops the call, then ask the owner; label "Google page one (ego-browser, date)" |
+| Who ranks for a query | Tavily or Exa search, top 10 per query | agent-run, fallback when Google is blocked | that tool's sample, not Google's results; it ranked different sites than Google's page one on 2026-12-03 |
+| Who ranks for a query | Codex web search, the agent's built-in hosted tool | agent-run, fallback | that tool's sample, not Google's results; its default cached mode reads an OpenAI index, not live pages |
 | Lookalikes | Exa findSimilar | agent-run | mostly sites without traffic |
 | What AI answers cite | Exa answer | agent-run | one engine's answer |
 | What AI answers cite | ChatGPT, Perplexity, Google's AI answers | owner-manual | OpenAI's terms forbid programmatic extraction; Perplexity can be unreachable |
 | Size and age | Tranco list API; RDAP through rdap.org | agent-run | absent from Tranco means small; rdap.org allows 10 requests per 10 s and returns 404 for some .io, .co and .sh domains that exist |
 | Page list, page function, prices | the site's robots.txt, sitemaps, pages and pricing page | agent-run, on paths its robots.txt allows, a few pages at a human pace | JavaScript-rendered pages need a rendering fetch |
 | Splits | Google autocomplete (suggestqueries.google.com) | agent-run | no volume |
-| Volume | Bing Webmaster keyword API, one country and month | agent-run with the owner's key | 0 = below threshold |
+| Volume | Bing Webmaster keyword API: `python <harness>/scripts/seo_signals.py volume KEYWORD..` (key BING_WEBMASTER_API_KEY, pooled, cached 6 days) | agent-run with the owner's key | Bing impressions, Google runs 5-10x higher; 0 = below threshold. Run it on every candidate's entry query and its synonyms: the head term can be the small one (2026-12-03: "remove logo from video" 26 a month, "video watermark remover" 263) |
 | Own queries | Search Console API | agent-run with the owner's grant | own sites only |
 | Trend | Google Trends | owner-manual | robots.txt disallows its explore page; relative numbers only |
 | History | Common Crawl index | agent-run | often slow or failing; fall back to sitemap lastmod |
 | History | Wayback Machine | owner-manual | its terms could not be read |
 | Traffic, top pages and keywords, authority | Similarweb, Semrush and Ahrefs free views | owner-manual | their terms forbid robots and scrapers; small sites show no data |
-| Google page one | the owner's browser; DataForSEO SERP API | owner-manual; paid | about $0.60 per 1,000 results pages, standard queue (third-party price comparisons, 2026-11-08) |
+| Google page one at volume, or another country | DataForSEO SERP API | paid | about $0.60 per 1,000 results pages, standard queue (third-party price comparisons, 2026-11-08) |
 | Every keyword a domain ranks for, its top pages, keyword gaps | DataForSEO Labs; Semrush, Ahrefs or Similarweb API | paid | DataForSEO $50 minimum, $0.012 per task plus $0.00012 per row (dataforseo.com, 2026-11-08); the others from about $500–$1,500 a month or by quote |
 
 ## Evidence
