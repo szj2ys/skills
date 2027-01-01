@@ -43,8 +43,10 @@ get wrong.
 
 ## Quick Start
 
+Run from this skill's folder (paths are relative to it):
+
 ```bash
-python md2pdf/scripts/md2pdf.py \
+python scripts/md2pdf.py \
   --input report.md \
   --output report.pdf \
   --title "My Report" \
